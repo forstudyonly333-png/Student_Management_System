@@ -52,7 +52,20 @@ def main() -> None:
 
     if env_mode == "production":
         print(f"[Server] Serving production app via Waitress on http://{args.host}:{args.port}")
-        serve(app, host=args.host, port=args.port, threads=8)
+        serve(
+            app,
+            host=args.host,
+            port=args.port,
+            threads=8,
+            trusted_proxy="*",
+            trusted_proxy_count=2,
+            trusted_proxy_headers={
+                "x-forwarded-for",
+                "x-forwarded-proto",
+                "x-forwarded-host",
+                "x-forwarded-port",
+            },
+        )
     else:
         print(f"[Server] Starting development server on http://{args.host}:{args.port}")
         app.run(host=args.host, port=args.port, debug=False)
