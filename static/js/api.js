@@ -170,11 +170,22 @@
 
   function initShellNavigation(onTabChange) {
     const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("sidebar-backdrop");
     const toggleBtn = document.getElementById("mobile-nav-toggle");
+
+    function closeMobileDrawer() {
+      if (sidebar) sidebar.classList.remove("open");
+      if (backdrop) backdrop.classList.add("hidden");
+    }
+
     if (toggleBtn && sidebar) {
       toggleBtn.addEventListener("click", () => {
-        sidebar.classList.toggle("open");
+        const isOpen = sidebar.classList.toggle("open");
+        if (backdrop) backdrop.classList.toggle("hidden", !isOpen);
       });
+    }
+    if (backdrop) {
+      backdrop.addEventListener("click", closeMobileDrawer);
     }
 
     document.querySelectorAll(".nav-link[data-tab]").forEach((btn) => {
@@ -185,7 +196,7 @@
         document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
         const panel = document.getElementById(`tab-${tab}`);
         if (panel) panel.classList.add("active");
-        if (sidebar) sidebar.classList.remove("open");
+        closeMobileDrawer();
         if (onTabChange) onTabChange(tab);
       });
     });

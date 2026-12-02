@@ -2,8 +2,13 @@
 {% block title %}{{ status_code }} — {{ title }}{% endblock %}
 
 {% block body %}
-<main class="auth-page">
-  <section class="auth-card text-center">
+<main class="auth-page auth-page-centered">
+  <section class="auth-card auth-card-solo text-center">
+    <img
+      src="{{ url_for('static', filename='images/jecrc-icon.png') }}"
+      alt="JECRC Emblem"
+      class="error-emblem"
+    >
     <div class="error-code">{{ status_code }}</div>
     <h1>{{ title }}</h1>
     <p class="muted">{{ message }}</p>

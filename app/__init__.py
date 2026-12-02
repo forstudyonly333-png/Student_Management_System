@@ -85,9 +85,9 @@ def create_app(
     csp = {
         "default-src": "'self'",
         "script-src": "'self'",
-        "style-src": "'self'",
+        "style-src": "'self' https://fonts.googleapis.com",
         "img-src": "'self' data:",
-        "font-src": "'self'",
+        "font-src": "'self' https://fonts.gstatic.com",
         "object-src": "'none'",
         "frame-ancestors": "'none'",
         "base-uri": "'self'",
@@ -109,9 +109,10 @@ def create_app(
         def add_security_headers(response):
             response.headers.setdefault(
                 "Content-Security-Policy",
-                "default-src 'self'; script-src 'self'; style-src 'self'; "
-                "img-src 'self' data:; font-src 'self'; object-src 'none'; "
-                "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+                "default-src 'self'; script-src 'self'; "
+                "style-src 'self' https://fonts.googleapis.com; "
+                "img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; "
+                "object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
             )
             response.headers.setdefault("X-Content-Type-Options", "nosniff")
             response.headers.setdefault("X-Frame-Options", "DENY")

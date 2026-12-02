@@ -4,6 +4,23 @@
   const form = document.getElementById("login-form");
   const alertBox = document.getElementById("login-alert");
   const submitBtn = document.getElementById("login-submit");
+  const passwordInput = document.getElementById("password");
+  const togglePwdBtn = document.getElementById("toggle-password");
+  const eyeOpen = document.getElementById("eye-open-icon");
+  const eyeClosed = document.getElementById("eye-closed-icon");
+
+  if (togglePwdBtn && passwordInput) {
+    togglePwdBtn.addEventListener("click", () => {
+      const reveal = passwordInput.type === "password";
+      passwordInput.type = reveal ? "text" : "password";
+      togglePwdBtn.setAttribute("aria-pressed", String(reveal));
+      togglePwdBtn.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+      if (eyeOpen && eyeClosed) {
+        eyeOpen.classList.toggle("hidden", reveal);
+        eyeClosed.classList.toggle("hidden", !reveal);
+      }
+    });
+  }
 
   function showAlert(message) {
     alertBox.textContent = message;

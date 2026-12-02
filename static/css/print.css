@@ -12,6 +12,7 @@ body {
 .no-print,
 .topbar,
 .sidebar,
+.sidebar-backdrop,
 .toast-container,
 .modal {
   display: none !important;

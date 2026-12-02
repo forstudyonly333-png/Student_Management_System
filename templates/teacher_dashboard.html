@@ -6,7 +6,12 @@
   <header class="topbar no-print">
     <div class="topbar-left">
       <button type="button" id="mobile-nav-toggle" class="icon-btn mobile-only" aria-label="Toggle Menu">&#9776;</button>
-      <div class="brand-mini">JECRC SMS</div>
+      <div class="brand-lockup">
+        <span class="brand-icon-wrap">
+          <img src="{{ url_for('static', filename='images/jecrc-icon.png') }}" alt="JECRC Emblem" class="brand-icon">
+        </span>
+        <span class="brand-mini">JECRC Student Portal</span>
+      </div>
       <span class="role-badge role-teacher">Faculty</span>
     </div>
     <div class="topbar-right">
@@ -15,6 +20,7 @@
     </div>
   </header>
 
+  <div id="sidebar-backdrop" class="sidebar-backdrop no-print hidden"></div>
   <div class="shell-body">
     <aside id="sidebar" class="sidebar no-print">
       <nav aria-label="Faculty Navigation">

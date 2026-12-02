@@ -146,7 +146,7 @@
     axis.setAttribute("y1", String(padTop + chartH));
     axis.setAttribute("x2", String(width - 10));
     axis.setAttribute("y2", String(padTop + chartH));
-    axis.setAttribute("stroke", "#9fb0c7");
+    axis.setAttribute("stroke", "#BAE6FD");
     axis.setAttribute("stroke-width", "1.5");
     svg.appendChild(axis);
 
@@ -160,8 +160,8 @@
       rect.setAttribute("y", String(y));
       rect.setAttribute("width", String(barW));
       rect.setAttribute("height", String(Math.max(2, barH)));
-      rect.setAttribute("rx", "4");
-      rect.setAttribute("fill", idx % 2 === 0 ? "#1a365d" : "#2b5b96");
+      rect.setAttribute("rx", "6");
+      rect.setAttribute("fill", idx % 2 === 0 ? "#1D4ED8" : "#0284C7");
       svg.appendChild(rect);
 
       const valText = document.createElementNS(ns, "text");
@@ -170,7 +170,7 @@
       valText.setAttribute("text-anchor", "middle");
       valText.setAttribute("font-size", "12");
       valText.setAttribute("font-weight", "700");
-      valText.setAttribute("fill", "#0f2544");
+      valText.setAttribute("fill", "#0F172A");
       valText.textContent = String(d.student_count);
       svg.appendChild(valText);
 
@@ -179,7 +179,7 @@
       labelText.setAttribute("y", String(padTop + chartH + 20));
       labelText.setAttribute("text-anchor", "middle");
       labelText.setAttribute("font-size", "12");
-      labelText.setAttribute("fill", "#334155");
+      labelText.setAttribute("fill", "#475569");
       labelText.textContent = d.department_name;
       svg.appendChild(labelText);
     });
