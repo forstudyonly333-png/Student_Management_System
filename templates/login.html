@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Sign In — JECRC SMS{% endblock %}
+
+{% block body %}
+<main class="auth-page">
+  <section class="auth-card" aria-labelledby="login-heading">
+    <div class="auth-brand">
+      <div class="brand-emblem" aria-hidden="true">JECRC</div>
+      <div>
+        <h1 id="login-heading">Student Management System</h1>
+        <p class="muted">JECRC University &bull; Academic Portal</p>
+      </div>
+    </div>
+
+    <div id="login-alert" class="alert alert-error hidden" role="alert"></div>
+
+    <form id="login-form" novalidate>
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" required maxlength="80" placeholder="Enter your username">
+        <span class="field-error" data-field-error="username"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required maxlength="128" placeholder="Enter your password">
+        <span class="field-error" data-field-error="password"></span>
+      </div>
+
+      <button type="submit" id="login-submit" class="btn btn-primary btn-block">Sign In</button>
+    </form>
+
+    <div class="auth-footer">
+      <p class="muted">Authorized students, faculty, and administrators only.</p>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/login.js') }}"></script>
+{% endblock %}

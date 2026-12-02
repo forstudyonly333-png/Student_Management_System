@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Faculty Portal — JECRC SMS{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  <header class="topbar no-print">
+    <div class="topbar-left">
+      <button type="button" id="mobile-nav-toggle" class="icon-btn mobile-only" aria-label="Toggle Menu">&#9776;</button>
+      <div class="brand-mini">JECRC SMS</div>
+      <span class="role-badge role-teacher">Faculty</span>
+    </div>
+    <div class="topbar-right">
+      <span id="user-display" class="user-label">{{ current_user.username }}</span>
+      <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Logout</button>
+    </div>
+  </header>
+
+  <div class="shell-body">
+    <aside id="sidebar" class="sidebar no-print">
+      <nav aria-label="Faculty Navigation">
+        <button type="button" class="nav-link active" data-tab="courses">My Courses</button>
+        <button type="button" class="nav-link" data-tab="attendance">Mark Attendance</button>
+        <button type="button" class="nav-link" data-tab="marks">Enter Marks</button>
+        <button type="button" class="nav-link" data-tab="summary">Course Summary</button>
+        <button type="button" class="nav-link" data-tab="students">My Students</button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <!-- MY COURSES -->
+      <section id="tab-courses" class="tab-panel active">
+        <div class="page-header">
+          <div>
+            <h2>My Assigned Courses</h2>
+            <p class="muted">Courses assigned to you for the current academic session</p>
+          </div>
+        </div>
+        <div id="teacher-courses-grid" class="course-grid"></div>
+      </section>
+
+      <!-- MARK ATTENDANCE -->
+      <section id="tab-attendance" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h2>Record &amp; Edit Attendance</h2>
+            <p class="muted">Select a course and date (today or past) to mark or update attendance</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar-inline">
+            <div class="form-group grow">
+              <label for="att-course-select">Course</label>
+              <select id="att-course-select" class="input"></select>
+            </div>
+            <div class="form-group">
+              <label for="att-date-input">Date</label>
+              <input type="date" id="att-date-input" class="input">
+              <span class="field-error" data-field-error="date"></span>
+            </div>
+            <button type="button" id="load-att-sheet-btn" class="btn btn-primary">Load Sheet</button>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="sheet-actions">
+            <div class="btn-group">
+              <button type="button" id="mark-all-present-btn" class="btn btn-secondary btn-sm">All Present</button>
+              <button type="button" id="mark-all-absent-btn" class="btn btn-secondary btn-sm">All Absent</button>
+            </div>
+            <button type="button" id="save-att-sheet-btn" class="btn btn-primary">Save Attendance</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Student Name</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="att-sheet-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ENTER MARKS -->
+      <section id="tab-marks" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h2>Enter &amp; Update Marks</h2>
+            <p class="muted">Record assessment scores for students enrolled in your courses</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar-inline">
+            <div class="form-group grow">
+              <label for="mrk-course-select">Course</label>
+              <select id="mrk-course-select" class="input"></select>
+            </div>
+            <div class="form-group grow">
+              <label for="mrk-assessment-input">Assessment</label>
+              <input type="text" id="mrk-assessment-input" class="input" list="assessment-suggestions" value="Mid-Term 1" maxlength="50">
+              <datalist id="assessment-suggestions">
+                <option value="Mid-Term 1">
+                <option value="Mid-Term 2">
+                <option value="Assignment">
+                <option value="End-Term">
+              </datalist>
+              <span class="field-error" data-field-error="assessment"></span>
+            </div>
+            <div class="form-group">
+              <label for="mrk-max-input">Max Marks</label>
+              <input type="number" id="mrk-max-input" class="input" min="1" max="1000" step="0.5" value="50">
+              <span class="field-error" data-field-error="max_marks"></span>
+            </div>
+            <button type="button" id="load-mrk-sheet-btn" class="btn btn-primary">Load Sheet</button>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="sheet-actions">
+            <span id="mrk-sheet-info" class="muted">Select a course and load the marks sheet.</span>
+            <button type="button" id="save-mrk-sheet-btn" class="btn btn-primary">Save Marks</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Student Name</th>
+                  <th>Obtained Marks</th>
+                </tr>
+              </thead>
+              <tbody id="mrk-sheet-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- COURSE SUMMARY -->
+      <section id="tab-summary" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h2>Course Performance Summary</h2>
+            <p class="muted">SQL-aggregated average attendance and marks across your course</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar-inline">
+            <div class="form-group grow">
+              <label for="sum-course-select">Course</label>
+              <select id="sum-course-select" class="input"></select>
+            </div>
+            <button type="button" id="load-summary-btn" class="btn btn-primary">Load Summary</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid mt-3" id="teacher-summary-kpis">
+          <div class="kpi-card"><span class="kpi-label">Enrolled Students</span><strong id="sum-enrolled" class="kpi-value">-</strong></div>
+          <div class="kpi-card"><span class="kpi-label">Avg Attendance</span><strong id="sum-avg-att" class="kpi-value">-</strong></div>
+          <div class="kpi-card"><span class="kpi-label">Avg Marks</span><strong id="sum-avg-marks" class="kpi-value">-</strong></div>
+          <div class="kpi-card"><span class="kpi-label">Below 75% Attendance</span><strong id="sum-low-att" class="kpi-value">-</strong></div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Name</th>
+                  <th>Attendance</th>
+                  <th>Marks</th>
+                  <th>Grade</th>
+                </tr>
+              </thead>
+              <tbody id="summary-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MY STUDENTS -->
+      <section id="tab-students" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h2>My Enrolled Students</h2>
+            <p class="muted">Students enrolled in courses assigned to you</p>
+          </div>
+        </div>
+
+        <div class="toolbar card">
+          <input type="search" id="t-stu-search" class="input" placeholder="Search by name or roll no...">
+          <select id="t-stu-course-filter" class="input"><option value="">All My Courses</option></select>
+          <select id="t-stu-dept-filter" class="input"><option value="">All Departments</option></select>
+          <select id="t-stu-sem-filter" class="input">
+            <option value="">All Semesters</option>
+            {% for s in range(1, 9) %}<option value="{{ s }}">Semester {{ s }}</option>{% endfor %}
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Semester</th>
+                  <th>Email</th>
+                </tr>
+              </thead>
+              <tbody id="t-students-tbody"></tbody>
+            </table>
+          </div>
+          <div id="t-students-pagination" class="pagination"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/teacher.js') }}"></script>
+{% endblock %}

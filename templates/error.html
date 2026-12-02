@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ status_code }} — {{ title }}{% endblock %}
+
+{% block body %}
+<main class="auth-page">
+  <section class="auth-card text-center">
+    <div class="error-code">{{ status_code }}</div>
+    <h1>{{ title }}</h1>
+    <p class="muted">{{ message }}</p>
+    <div class="mt-4">
+      <a href="{{ url_for('pages.index') }}" class="btn btn-primary">Return Home</a>
+    </div>
+  </section>
+</main>
+{% endblock %}

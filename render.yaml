@@ -1,0 +1,27 @@
+databases:
+  - name: jecrc-sms-db
+    databaseName: jecrc_sms
+    user: jecrc_app
+    plan: free
+
+services:
+  - type: web
+    name: jecrc-student-management-system
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run.py --init-db && python seed.py && python run.py --prod --host 0.0.0.0 --port $PORT
+    healthCheckPath: /login
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: jecrc-sms-db
+          property: connectionString
+      - key: USE_SQLITE_FALLBACK
+        value: "false"
+      - key: PYTHON_VERSION
+        value: 3.12.8

@@ -1,0 +1,435 @@
+{% extends "base.html" %}
+{% block title %}Admin Portal — JECRC SMS{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  <header class="topbar no-print">
+    <div class="topbar-left">
+      <button type="button" id="mobile-nav-toggle" class="icon-btn mobile-only" aria-label="Toggle Menu">&#9776;</button>
+      <div class="brand-mini">JECRC SMS</div>
+      <span class="role-badge role-admin">Administrator</span>
+    </div>
+    <div class="topbar-right">
+      <span id="user-display" class="user-label">{{ current_user.username }}</span>
+      <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Logout</button>
+    </div>
+  </header>
+
+  <div class="shell-body">
+    <aside id="sidebar" class="sidebar no-print">
+      <nav aria-label="Admin Navigation">
+        <button type="button" class="nav-link active" data-tab="overview">Dashboard Overview</button>
+        <button type="button" class="nav-link" data-tab="students">Students</button>
+        <button type="button" class="nav-link" data-tab="faculty">Faculty</button>
+        <button type="button" class="nav-link" data-tab="courses">Courses</button>
+        <button type="button" class="nav-link" data-tab="enrollments">Enrollments</button>
+        <button type="button" class="nav-link" data-tab="reports">Student Report Card</button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <!-- OVERVIEW TAB -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="page-header">
+          <div>
+            <h2>Institutional Overview</h2>
+            <p class="muted">Real-time academic metrics across JECRC departments</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="admin-kpi-grid">
+          <div class="kpi-card"><span class="kpi-label">Total Students</span><strong id="kpi-students" class="kpi-value">-</strong></div>
+          <div class="kpi-card"><span class="kpi-label">Faculty Members</span><strong id="kpi-faculty" class="kpi-value">-</strong></div>
+          <div class="kpi-card"><span class="kpi-label">Active Courses</span><strong id="kpi-courses" class="kpi-value">-</strong></div>
+          <div class="kpi-card"><span class="kpi-label">Enrollments</span><strong id="kpi-enrollments" class="kpi-value">-</strong></div>
+          <div class="kpi-card"><span class="kpi-label">Overall Attendance</span><strong id="kpi-attendance" class="kpi-value">-</strong></div>
+        </div>
+
+        <div class="grid-two">
+          <div class="card">
+            <h3>Students by Department</h3>
+            <div id="dept-chart-container" class="chart-box"></div>
+          </div>
+          <div class="card">
+            <h3>Department Summary</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Department</th>
+                    <th>Students</th>
+                    <th>Faculty</th>
+                  </tr>
+                </thead>
+                <tbody id="dept-summary-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDENTS TAB -->
+      <section id="tab-students" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h2>Students Directory</h2>
+            <p class="muted">Manage student records, search, filter and sort</p>
+          </div>
+          <button type="button" id="add-student-btn" class="btn btn-primary">+ Add Student</button>
+        </div>
+
+        <div class="toolbar card">
+          <input type="search" id="stu-search" class="input" placeholder="Search by name or roll no...">
+          <select id="stu-dept-filter" class="input"><option value="">All Departments</option></select>
+          <select id="stu-sem-filter" class="input">
+            <option value="">All Semesters</option>
+            {% for s in range(1, 9) %}<option value="{{ s }}">Semester {{ s }}</option>{% endfor %}
+          </select>
+          <select id="stu-course-filter" class="input"><option value="">All Courses</option></select>
+          <select id="stu-sort" class="input">
+            <option value="roll_no:asc">Sort: Roll No (A-Z)</option>
+            <option value="name:asc">Sort: Name (A-Z)</option>
+            <option value="name:desc">Sort: Name (Z-A)</option>
+            <option value="semester:asc">Sort: Semester (1-8)</option>
+            <option value="department:asc">Sort: Department</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Sem</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="students-tbody"></tbody>
+            </table>
+          </div>
+          <div id="students-pagination" class="pagination"></div>
+        </div>
+      </section>
+
+      <!-- FACULTY TAB -->
+      <section id="tab-faculty" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h2>Faculty Directory</h2>
+            <p class="muted">Manage teaching faculty and department assignments</p>
+          </div>
+          <button type="button" id="add-faculty-btn" class="btn btn-primary">+ Add Faculty</button>
+        </div>
+
+        <div class="toolbar card">
+          <input type="search" id="fac-search" class="input" placeholder="Search by name or employee ID...">
+          <select id="fac-dept-filter" class="input"><option value="">All Departments</option></select>
+          <select id="fac-sort" class="input">
+            <option value="employee_id:asc">Sort: Employee ID</option>
+            <option value="name:asc">Sort: Name (A-Z)</option>
+            <option value="department:asc">Sort: Department</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Employee ID</th>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Email</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="faculty-tbody"></tbody>
+            </table>
+          </div>
+          <div id="faculty-pagination" class="pagination"></div>
+        </div>
+      </section>
+
+      <!-- COURSES TAB -->
+      <section id="tab-courses" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h2>Courses Catalog</h2>
+            <p class="muted">Create, assign, and manage academic courses</p>
+          </div>
+          <button type="button" id="add-course-btn" class="btn btn-primary">+ Add Course</button>
+        </div>
+
+        <div class="toolbar card">
+          <input type="search" id="crs-search" class="input" placeholder="Search by course code or title...">
+          <select id="crs-dept-filter" class="input"><option value="">All Departments</option></select>
+          <select id="crs-sem-filter" class="input">
+            <option value="">All Semesters</option>
+            {% for s in range(1, 9) %}<option value="{{ s }}">Semester {{ s }}</option>{% endfor %}
+          </select>
+          <select id="crs-sort" class="input">
+            <option value="code:asc">Sort: Code (A-Z)</option>
+            <option value="name:asc">Sort: Course Name</option>
+            <option value="semester:asc">Sort: Semester</option>
+            <option value="credits:desc">Sort: Credits</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Course Name</th>
+                  <th>Sem</th>
+                  <th>Credits</th>
+                  <th>Faculty</th>
+                  <th>Enrolled</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="courses-tbody"></tbody>
+            </table>
+          </div>
+          <div id="courses-pagination" class="pagination"></div>
+        </div>
+      </section>
+
+      <!-- ENROLLMENTS TAB -->
+      <section id="tab-enrollments" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h2>Enrollment Management</h2>
+            <p class="muted">Enroll students into courses or remove existing enrollments</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar-inline">
+            <div class="form-group grow">
+              <label for="enr-course-select">Select Course</label>
+              <select id="enr-course-select" class="input"></select>
+            </div>
+            <div class="form-group grow">
+              <label for="enr-student-select">Enroll Student</label>
+              <select id="enr-student-select" class="input"></select>
+            </div>
+            <button type="button" id="enroll-student-btn" class="btn btn-primary">Enroll Student</button>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <h3>Enrolled Students</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Semester</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="enrollments-tbody"></tbody>
+            </table>
+          </div>
+          <div id="enrollments-pagination" class="pagination"></div>
+        </div>
+      </section>
+
+      <!-- REPORTS TAB -->
+      <section id="tab-reports" class="tab-panel">
+        <div class="page-header no-print">
+          <div>
+            <h2>Student Academic Report</h2>
+            <p class="muted">Inspect full attendance, marks, and CGPA for any student</p>
+          </div>
+          <button type="button" id="admin-print-report-btn" class="btn btn-secondary">Print Report</button>
+        </div>
+
+        <div class="card no-print">
+          <div class="toolbar-inline">
+            <div class="form-group grow">
+              <label for="rep-student-select">Select Student</label>
+              <select id="rep-student-select" class="input"></select>
+            </div>
+            <button type="button" id="load-student-report-btn" class="btn btn-primary">Load Report</button>
+          </div>
+        </div>
+
+        <div id="admin-report-container" class="mt-3"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- STUDENT MODAL -->
+<div id="student-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="student-modal-title">
+  <div class="modal-backdrop" data-close-modal="student-modal"></div>
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="student-modal-title">Add Student</h3>
+      <button type="button" class="icon-btn" data-close-modal="student-modal" aria-label="Close">&times;</button>
+    </div>
+    <form id="student-form" novalidate>
+      <div class="modal-body grid-two">
+        <input type="hidden" id="stu-id">
+        <div class="form-group">
+          <label for="stu-roll-no">Roll Number *</label>
+          <input type="text" id="stu-roll-no" required maxlength="25" placeholder="22JECRC001">
+          <span class="field-error" data-field-error="roll_no"></span>
+        </div>
+        <div class="form-group">
+          <label for="stu-name">Full Name *</label>
+          <input type="text" id="stu-name" required maxlength="120" placeholder="Aarav Sharma">
+          <span class="field-error" data-field-error="name"></span>
+        </div>
+        <div class="form-group">
+          <label for="stu-email">Email *</label>
+          <input type="email" id="stu-email" required maxlength="150" placeholder="aarav.22jecrc001@jecrc.edu.in">
+          <span class="field-error" data-field-error="email"></span>
+        </div>
+        <div class="form-group">
+          <label for="stu-phone">Phone *</label>
+          <input type="text" id="stu-phone" required maxlength="20" placeholder="9876543210">
+          <span class="field-error" data-field-error="phone"></span>
+        </div>
+        <div class="form-group">
+          <label for="stu-dept">Department *</label>
+          <select id="stu-dept" required></select>
+          <span class="field-error" data-field-error="department_id"></span>
+        </div>
+        <div class="form-group">
+          <label for="stu-sem">Semester *</label>
+          <select id="stu-sem" required>
+            {% for s in range(1, 9) %}<option value="{{ s }}">Semester {{ s }}</option>{% endfor %}
+          </select>
+          <span class="field-error" data-field-error="semester"></span>
+        </div>
+        <div class="form-group stu-auth-only">
+          <label for="stu-username">Portal Username (optional)</label>
+          <input type="text" id="stu-username" maxlength="50" placeholder="stu501">
+          <span class="field-error" data-field-error="username"></span>
+        </div>
+        <div class="form-group stu-auth-only">
+          <label for="stu-password">Portal Password (optional)</label>
+          <input type="password" id="stu-password" maxlength="128" placeholder="Min 6 characters">
+          <span class="field-error" data-field-error="password"></span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="student-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Student</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- FACULTY MODAL -->
+<div id="faculty-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="faculty-modal-title">
+  <div class="modal-backdrop" data-close-modal="faculty-modal"></div>
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="faculty-modal-title">Add Faculty</h3>
+      <button type="button" class="icon-btn" data-close-modal="faculty-modal" aria-label="Close">&times;</button>
+    </div>
+    <form id="faculty-form" novalidate>
+      <div class="modal-body grid-two">
+        <input type="hidden" id="fac-id">
+        <div class="form-group">
+          <label for="fac-emp-id">Employee ID *</label>
+          <input type="text" id="fac-emp-id" required maxlength="25" placeholder="FAC106">
+          <span class="field-error" data-field-error="employee_id"></span>
+        </div>
+        <div class="form-group">
+          <label for="fac-name">Full Name *</label>
+          <input type="text" id="fac-name" required maxlength="120" placeholder="Dr. Kavita Joshi">
+          <span class="field-error" data-field-error="name"></span>
+        </div>
+        <div class="form-group">
+          <label for="fac-email">Email *</label>
+          <input type="email" id="fac-email" required maxlength="150" placeholder="kavita.joshi@jecrc.edu.in">
+          <span class="field-error" data-field-error="email"></span>
+        </div>
+        <div class="form-group">
+          <label for="fac-dept">Department *</label>
+          <select id="fac-dept" required></select>
+          <span class="field-error" data-field-error="department_id"></span>
+        </div>
+        <div class="form-group fac-auth-only">
+          <label for="fac-username">Portal Username (optional)</label>
+          <input type="text" id="fac-username" maxlength="50" placeholder="teacher6">
+          <span class="field-error" data-field-error="username"></span>
+        </div>
+        <div class="form-group fac-auth-only">
+          <label for="fac-password">Portal Password (optional)</label>
+          <input type="password" id="fac-password" maxlength="128" placeholder="Min 6 characters">
+          <span class="field-error" data-field-error="password"></span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="faculty-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Faculty</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- COURSE MODAL -->
+<div id="course-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="course-modal-title">
+  <div class="modal-backdrop" data-close-modal="course-modal"></div>
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="course-modal-title">Add Course</h3>
+      <button type="button" class="icon-btn" data-close-modal="course-modal" aria-label="Close">&times;</button>
+    </div>
+    <form id="course-form" novalidate>
+      <div class="modal-body grid-two">
+        <input type="hidden" id="crs-id">
+        <div class="form-group">
+          <label for="crs-code">Course Code *</label>
+          <input type="text" id="crs-code" required maxlength="20" placeholder="CS401">
+          <span class="field-error" data-field-error="code"></span>
+        </div>
+        <div class="form-group">
+          <label for="crs-name">Course Name *</label>
+          <input type="text" id="crs-name" required maxlength="150" placeholder="Operating Systems">
+          <span class="field-error" data-field-error="name"></span>
+        </div>
+        <div class="form-group">
+          <label for="crs-credits">Credits *</label>
+          <input type="number" id="crs-credits" required min="1" max="10" value="4">
+          <span class="field-error" data-field-error="credits"></span>
+        </div>
+        <div class="form-group">
+          <label for="crs-sem">Semester *</label>
+          <select id="crs-sem" required>
+            {% for s in range(1, 9) %}<option value="{{ s }}">Semester {{ s }}</option>{% endfor %}
+          </select>
+          <span class="field-error" data-field-error="semester"></span>
+        </div>
+        <div class="form-group span-2">
+          <label for="crs-faculty">Assigned Faculty *</label>
+          <select id="crs-faculty" required></select>
+          <span class="field-error" data-field-error="faculty_id"></span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="course-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Course</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}
