@@ -107,14 +107,15 @@
               <select id="mrk-course-select" class="input"></select>
             </div>
             <div class="form-group grow">
-              <label for="mrk-assessment-input">Assessment</label>
-              <input type="text" id="mrk-assessment-input" class="input" list="assessment-suggestions" value="Mid-Term 1" maxlength="50">
-              <datalist id="assessment-suggestions">
-                <option value="Mid-Term 1">
-                <option value="Mid-Term 2">
-                <option value="Assignment">
-                <option value="End-Term">
-              </datalist>
+              <label for="mrk-assessment-select">Assessment</label>
+              <select id="mrk-assessment-select" class="input">
+                <option value="Mid-Term 1">Mid-Term 1</option>
+                <option value="Mid-Term 2">Mid-Term 2</option>
+                <option value="Assignment">Assignment</option>
+                <option value="End-Term">End-Term</option>
+                <option value="__custom__">+ Custom Assessment...</option>
+              </select>
+              <input type="text" id="mrk-assessment-input" class="input hidden mt-2" maxlength="50" placeholder="Enter custom assessment name">
               <span class="field-error" data-field-error="assessment"></span>
             </div>
             <div class="form-group">

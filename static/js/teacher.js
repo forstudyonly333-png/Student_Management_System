@@ -246,19 +246,62 @@
   });
 
   // ---- MARKS ----
+  const DEFAULT_ASSESSMENTS = ["Mid-Term 1", "Mid-Term 2", "Assignment", "End-Term"];
+
+  function getSelectedAssessment() {
+    const sel = document.getElementById("mrk-assessment-select");
+    const custom = document.getElementById("mrk-assessment-input");
+    if (sel.value === "__custom__") {
+      return custom.value.trim();
+    }
+    return sel.value.trim();
+  }
+
+  function syncAssessmentOptions(existingAssessments, activeValue) {
+    const sel = document.getElementById("mrk-assessment-select");
+    const custom = document.getElementById("mrk-assessment-input");
+    const seen = new Set(DEFAULT_ASSESSMENTS);
+    const ordered = [...DEFAULT_ASSESSMENTS];
+    for (const name of existingAssessments || []) {
+      if (name && !seen.has(name)) {
+        seen.add(name);
+        ordered.push(name);
+      }
+    }
+
+    clearEl(sel);
+    for (const name of ordered) {
+      sel.appendChild(el("option", { value: name }, name));
+    }
+    sel.appendChild(el("option", { value: "__custom__" }, "+ Custom Assessment..."));
+
+    if (seen.has(activeValue)) {
+      sel.value = activeValue;
+      custom.classList.add("hidden");
+    } else if (activeValue) {
+      sel.value = "__custom__";
+      custom.value = activeValue;
+      custom.classList.remove("hidden");
+    } else {
+      sel.value = DEFAULT_ASSESSMENTS[0];
+      custom.classList.add("hidden");
+    }
+  }
+
   async function loadMarksSheet() {
     clearFieldErrors(document.getElementById("tab-marks"));
     const courseId = document.getElementById("mrk-course-select").value;
-    const assessment = document.getElementById("mrk-assessment-input").value.trim();
+    const assessment = getSelectedAssessment();
     if (!courseId) return;
     if (!assessment) {
-      applyFieldErrors({ assessment: "Enter an assessment name." }, document.getElementById("tab-marks"));
+      applyFieldErrors({ assessment: "Select or enter an assessment name." }, document.getElementById("tab-marks"));
       return;
     }
 
     const data = await request(
       `/api/v1/marks/sheet?course_id=${courseId}&assessment=${encodeURIComponent(assessment)}`
     );
+    syncAssessmentOptions(data.existing_assessments, data.assessment);
     state.marksSheet = data.items || [];
     document.getElementById("mrk-max-input").value = String(data.max_marks || 50);
     document.getElementById("mrk-sheet-info").textContent =
@@ -289,6 +332,32 @@
     }
   }
 
+  document.getElementById("mrk-assessment-select").addEventListener("change", () => {
+    const sel = document.getElementById("mrk-assessment-select");
+    const custom = document.getElementById("mrk-assessment-input");
+    if (sel.value === "__custom__") {
+      custom.classList.remove("hidden");
+      custom.value = "";
+      custom.focus();
+      return;
+    }
+    custom.classList.add("hidden");
+    loadMarksSheet().catch((e) => showToast(e.message, "error"));
+  });
+
+  document.getElementById("mrk-course-select").addEventListener("change", () => {
+    loadMarksSheet().catch((e) => showToast(e.message, "error"));
+  });
+
+  document.getElementById("mrk-max-input").addEventListener("input", () => {
+    const maxVal = document.getElementById("mrk-max-input").value;
+    if (maxVal && Number(maxVal) > 0) {
+      document.querySelectorAll("#mrk-sheet-tbody .mark-input").forEach((inp) => {
+        inp.max = maxVal;
+      });
+    }
+  });
+
   document.getElementById("load-mrk-sheet-btn").addEventListener("click", () => {
     loadMarksSheet().catch((e) => showToast(e.message, "error"));
   });
@@ -297,7 +366,7 @@
     const panel = document.getElementById("tab-marks");
     clearFieldErrors(panel);
     const courseId = Number(document.getElementById("mrk-course-select").value);
-    const assessment = document.getElementById("mrk-assessment-input").value.trim();
+    const assessment = getSelectedAssessment();
     const maxMarks = Number(document.getElementById("mrk-max-input").value);
 
     if (!assessment) {
