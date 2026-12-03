@@ -292,8 +292,9 @@ def seed_database() -> None:
         "enrollments": db.session.execute(select(func.count(Enrollment.id))).scalar_one(),
         "attendance": db.session.execute(select(func.count(Attendance.id))).scalar_one(),
         "marks": db.session.execute(select(func.count(Mark.id))).scalar_one(),
-        "assignments" = db.session.execute(select(func.count(Mark.id)).where(Mark.assessment == "Assignment")).scalar_one()
-        
+        "assignments": db.session.execute(
+            select(func.count(Mark.id)).where(Mark.assessment == "Assignment")
+        ).scalar_one(),
     }
     print("[Seed] Database populated:", totals)
     print("\n=== JECRC SMS Demo Login Credentials ===")
