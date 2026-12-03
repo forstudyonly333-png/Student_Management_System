@@ -262,6 +262,7 @@ def seed_database() -> None:
 
     # 8. Marks (Mid-Term 1 + Assignment per enrollment -> 3,000 records)
     marks_count = db.session.execute(select(func.count(Mark.id))).scalar_one()
+    assignments_count = db.session.execute(select(func.count(Mark.id)).where(Mark.assessment == "Assignment")).scalar_one()
     if marks_count == 0:
         enrollments = db.session.execute(select(Enrollment).order_by(Enrollment.id.asc())).scalars().all()
         mark_batch: list[Mark] = []
@@ -291,6 +292,8 @@ def seed_database() -> None:
         "enrollments": db.session.execute(select(func.count(Enrollment.id))).scalar_one(),
         "attendance": db.session.execute(select(func.count(Attendance.id))).scalar_one(),
         "marks": db.session.execute(select(func.count(Mark.id))).scalar_one(),
+        "assignments" = db.session.execute(select(func.count(Mark.id)).where(Mark.assessment == "Assignment")).scalar_one()
+        
     }
     print("[Seed] Database populated:", totals)
     print("\n=== JECRC SMS Demo Login Credentials ===")
